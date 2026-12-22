@@ -28,7 +28,8 @@ pub const VI: usize = 12; // vietnamita (tiếng Việt), PR #277
 pub const AR: usize = 13; // árabe (العربية): texto da direita para a esquerda (cjk::format, rtl())
 pub const ZHTW: usize = 14; // chinês tradicional (繁體中文, zh-TW)
 pub const SK: usize = 15; // slovenčina
-pub const COUNT: usize = 16;
+pub const EL: usize = 16; // Ελληνικά
+pub const COUNT: usize = 17;
 
 pub struct Info {
     pub code: &'static str,
@@ -53,12 +54,13 @@ pub const INFO: [Info; COUNT] = [
     Info { code: "ar", locale: "ar-EG", native: "العربية" },
     Info { code: "zh-tw", locale: "zh-TW", native: "繁體中文" },
     Info { code: "sk", locale: "sk-SK", native: "Slovenčina" },
+    Info { code: "el", locale: "el-GR", native: "Ελληνικά" },
 ];
-pub const MENU_ORDER: [usize; COUNT] = [EN, PT, ES, FR, DE, IT, PL, SK, RU, TR, VI, AR, JA, KO, ZH, ZHTW];
+pub const MENU_ORDER: [usize; COUNT] = [EN, PT, ES, FR, DE, IT, PL, SK, EL, RU, TR, VI, AR, JA, KO, ZH, ZHTW];
 
 static LANG: Global<Option<usize>> = Global::new(None);
 static DICTS: Global<[Option<HashMap<&'static str, &'static str>>; COUNT]> =
-    Global::new([None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]);
+    Global::new([const { None }; COUNT]);
 
 pub fn from_code(c: &str) -> usize {
     let c = c.to_lowercase().replace('_', "-");
@@ -132,6 +134,7 @@ fn tabela(l: usize) -> Option<&'static [(&'static str, &'static str)]> {
         AR => gen::T_AR,
         ZHTW => gen::T_ZH_TW,
         SK => gen::T_SK,
+        EL => gen::T_EL,
         _ => return None,
     })
 }
@@ -219,6 +222,7 @@ const PADROES: [[&str; 5]; COUNT] = [
     ["M'月'd'日' dddd", "M'月'd'日' ddd", "yyyy'年'M'月'd'日'", "yyyy'年'M'月'", "yyyy'年'M'月'd'日'"],
     // sk: "pondelok 14. decembra"
     ["dddd d. MMMM", "ddd d. MMM", "d. MMMM yyyy", "MMMM yyyy", "d. M. yyyy"],
+    ["dddd d MMMM", "ddd d MMM", "d MMMM yyyy", "MMMM yyyy", "d/M/yyyy"],
 ];
 
 pub fn date_pattern(kind: usize) -> &'static str {
@@ -313,6 +317,7 @@ pub fn compass(k: usize) -> &'static str {
         ["ش", "ق", "ج", "غ"],
         ["北", "東", "南", "西"],
         ["S", "V", "J", "Z"],
+        ["Β", "Α", "Ν", "Δ"],
     ];
     C[current()][k & 3]
 }
@@ -334,6 +339,10 @@ mod testes {
         assert_eq!(from_code("zh-Hant"), ZHTW);
         assert_eq!(from_code("zh-CN"), ZH);
         assert_eq!(from_code("zh"), ZH);
+        assert_eq!(from_code("el-GR"), EL);
+        set(EL);
+        assert_eq!(tr("Cancelar"), "Ακύρωση");
+        assert_eq!(locale(), "el-GR");
         set(ZHTW);
         assert_eq!(tr("Cancelar"), "取消");
     }
