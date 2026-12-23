@@ -1,0 +1,26 @@
+name: Greek menu logo
+on:
+  push:
+    branches: [greek-menu-logo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      WACOS_EDICAO_UNICA: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Greek shell and settings
+        working-directory: rust-teste
+        run: cargo build --release -p wacos-shell -p wacos-ajustes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WacOS-GR-menu-x64
+          if-no-files-found: error
+          path: |
+            rust-teste/target/release/WacOSShell.exe
+            rust-teste/target/release/WacOSSettings.exe
